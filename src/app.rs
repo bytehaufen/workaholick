@@ -293,6 +293,7 @@ impl<STORE: RecordRepository, C: Clock> App<STORE, C> {
     }
 }
 
+#[derive(Debug)]
 pub struct DayOverview {
     pub work_records: Vec<WorkRecord>,
     pub absence_records: Vec<AbsenceRecord>,

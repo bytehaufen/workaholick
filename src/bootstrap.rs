@@ -81,7 +81,7 @@ pub(crate) fn run_app() -> Result<(), RunError> {
 
     #[cfg(feature = "desktop")]
     if let CliCommand::Desktop = &cli.command {
-        return Ok(desktop::run(&mut app)?);
+        return Ok(desktop::run(app)?);
     }
 
     Ok(cli::run(&mut app, cli, &editor, formatter)?)

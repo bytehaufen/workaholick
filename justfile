@@ -18,7 +18,7 @@ ci: nix-check build
 
 # Run through Cargo
 run *ARGS:
-    cargo run -- {{ ARGS }}
+    cargo run --all-features -- {{ ARGS }}
 
 # Run through Nix app
 nix-run *ARGS:
