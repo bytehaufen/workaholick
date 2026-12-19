@@ -225,9 +225,12 @@ impl<STORE: RecordRepository, C: Clock> App<STORE, C> {
     }
 
     pub fn last_record_date(&self) -> Option<NaiveDate> {
+        let today = self.clock.today();
+
         self.store
             .records()
             .iter()
+            .filter(|record| record.date() <= today)
             .map(|record| match record {
                 Record::Work(work_record) => work_record.date(),
                 Record::Absence(absence_record) => *absence_record.date(),
@@ -1244,5 +1247,22 @@ mod tests {
             assert_eq!(absence_records.len(), 1);
             assert_details(&absence_records[0], ids[1], date(25));
         }
+    }
+
+    #[test]
+    fn last_record_date_caps_at_today() {
+        let now = ts(19, 5, 36);
+        let store = FakeStore::default().seed(vec![
+            absence_record(1, 18, AbsenceKind::Vacation, AbsencePortion::FullDay),
+            absence_record(2, 20, AbsenceKind::Vacation, AbsencePortion::FullDay),
+        ]);
+
+        let app =
+            App::new_with_clock(test_config(), store, FixedClock { now, today: now.date_naive() })
+                .unwrap();
+
+        let last_date = app.last_record_date().unwrap();
+
+        assert_eq!(last_date, date(18));
     }
 }
